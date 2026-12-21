@@ -203,6 +203,8 @@
       color: #64748b;
       cursor: pointer;
       padding: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .champ-oeil:hover { color: #334155; }
@@ -576,14 +578,28 @@
     }
 
     // Afficher / masquer le mot de passe (même comportement et icônes que la page INPTIC)
+    // Empêche le bouton de voler le focus au champ : le clavier mobile reste ouvert.
+    btnOeil.addEventListener('mousedown', (e) => e.preventDefault());
+    btnOeil.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+
     btnOeil.addEventListener('click', () => {
       const visible = mdpInput.type === 'text';
+      const etaitFocus = document.activeElement === mdpInput;
+      const debut = mdpInput.selectionStart;
+      const fin = mdpInput.selectionEnd;
+
       mdpInput.type = visible ? 'password' : 'text';
       btnOeil.setAttribute('aria-label', visible ? 'Afficher le mot de passe' : 'Masquer le mot de passe');
 
       iconeOeil.innerHTML = visible
         ? '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
         : '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24m-7.07-7.07C4.1 8.84 2 12 2 12s3 7 10 7a9.78 9.78 0 0 0 5.05-1.4m2.9-2.9C21.1 13.56 22 12 22 12s-3-7-10-7a9.77 9.77 0 0 0-4.23.95L3 3l18 18"/>';
+
+      // On garde le clavier ouvert et le curseur à sa place après le basculement.
+      if (etaitFocus) {
+        mdpInput.focus();
+        try { mdpInput.setSelectionRange(debut, fin); } catch (_) {}
+      }
     });
 
     // Envoi vers Supabase (table "connexions")
